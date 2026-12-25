@@ -1,0 +1,239 @@
+=== session 1 of 5: npm run verify:emulator -- processDeath --repeat 5
+date      2026-12-25T03:45:42.386Z
+device    sdk_gphone64_arm64 (emulator), API 36, google/sdk_gphone64_arm64/emu64a:16/BE2A.250530.026.F3/13894323:userdebug/dev-keys
+build     release APK, expo 58.1.5, react-native 0.88.2, work-runtime 2.11.2, okhttp 4.9.2
+transfer  64.00 MiB random file, 5.00 MiB chunks, server reads 4.00 MiB/s
+
+PROCESS DEATH  The upload resumes in a new process
+        killed pid 18688 with SIGKILL (am kill left the process alive)
+        the server had 31457004 bytes (30.00 MiB), 5242604 of them from the chunk that was running
+  PASS  pid 18842 resumed at byte 31457004, 2.1 s after the kill, started by the job, without opening the app
+  PASS  SHA-256 matches: 8390f00ea73628fb2c0c7624ea50984a2ebab7f028807a9268ee0734b7e556d7
+  PASS  one upload was created, and the server stored each byte once (67108864 bytes)
+  PASS  the reopened app shows Completed
+
+PROCESS DEATH  The upload resumes in a new process
+        killed pid 18948 with SIGKILL (am kill left the process alive)
+        the server had 31391744 bytes (29.94 MiB), 5177344 of them from the chunk that was running
+  PASS  pid 19078 resumed at byte 31391744, 2.3 s after the kill, started by the job, without opening the app
+  PASS  SHA-256 matches: 834bb28882f6a568a14cd9b23b3c6f15928db2a3a9673318770fd5a8c2c3c030
+  PASS  one upload was created, and the server stored each byte once (67108864 bytes)
+  PASS  the reopened app shows Completed
+
+PROCESS DEATH  The upload resumes in a new process
+        killed pid 19181 with SIGKILL (am kill left the process alive)
+        the server had 31457004 bytes (30.00 MiB), 5242604 of them from the chunk that was running
+  PASS  pid 19314 resumed at byte 31457004, 1.9 s after the kill, started by the job, without opening the app
+  PASS  SHA-256 matches: 57804c2e9555bda0a0aca790987b8fcec9ae9bdeffe6e678a4c4d261bcc50f5f
+  PASS  one upload was created, and the server stored each byte once (67108864 bytes)
+  PASS  the reopened app shows Completed
+
+PROCESS DEATH  The upload resumes in a new process
+        killed pid 19414 with SIGKILL (am kill left the process alive)
+        the server had 31391744 bytes (29.94 MiB), 5177344 of them from the chunk that was running
+  PASS  pid 19552 resumed at byte 31391744, 2.3 s after the kill, started by the job, without opening the app
+  PASS  SHA-256 matches: ba3d1588e0dd44e62da30e512d3e9d584f7fe81c4b16eb84a800423fb5dd7ffa
+  PASS  one upload was created, and the server stored each byte once (67108864 bytes)
+  PASS  the reopened app shows Completed
+
+PROCESS DEATH  The upload resumes in a new process
+        killed pid 19651 with SIGKILL (am kill left the process alive)
+        the server had 31391744 bytes (29.94 MiB), 5177344 of them from the chunk that was running
+  PASS  pid 19786 resumed at byte 31391744, 2.0 s after the kill, started by the job, without opening the app
+  PASS  SHA-256 matches: 1ee26ca9e74978f9fab56a6edc8fffa9b07ea8de25d441d314d1f3f92789dd9b
+  PASS  one upload was created, and the server stored each byte once (67108864 bytes)
+  PASS  the reopened app shows Completed
+5 of 5 runs of this APK: job, 1.9 2 2.1 2.3 2.3 s
+
+=== session 2 of 5: npm run verify:emulator -- processDeath --repeat 5
+date      2026-12-25T03:51:06.975Z
+device    sdk_gphone64_arm64 (emulator), API 36, google/sdk_gphone64_arm64/emu64a:16/BE2A.250530.026.F3/13894323:userdebug/dev-keys
+build     release APK, expo 58.1.5, react-native 0.88.2, work-runtime 2.11.2, okhttp 4.9.2
+transfer  64.00 MiB random file, 5.00 MiB chunks, server reads 4.00 MiB/s
+
+PROCESS DEATH  The upload resumes in a new process
+        killed pid 26265 with SIGKILL (am kill left the process alive)
+        the server had 31448932 bytes (29.99 MiB), 5234532 of them from the chunk that was running
+  PASS  pid 26410 resumed at byte 31448932, 52.4 s after the kill, started by the watchdog, without opening the app
+  PASS  SHA-256 matches: c54fa507282466ed94fe87500a4b2a4adc24a5bd5877fcb562223b09b785a1a0
+  PASS  one upload was created, and the server stored each byte once (67108864 bytes)
+  PASS  the reopened app shows Completed
+
+PROCESS DEATH  The upload resumes in a new process
+        killed pid 26509 with SIGKILL (am kill left the process alive)
+        the server had 31456796 bytes (30.00 MiB), 5242396 of them from the chunk that was running
+  PASS  pid 26679 resumed at byte 31456796, 51.6 s after the kill, started by the watchdog, without opening the app
+  PASS  SHA-256 matches: b9fa193977f2c8305c2e42504ca5fec9d8fa6307592aba99bedb85964354037c
+  PASS  one upload was created, and the server stored each byte once (67108864 bytes)
+  PASS  the reopened app shows Completed
+
+PROCESS DEATH  The upload resumes in a new process
+        killed pid 26788 with SIGKILL (am kill left the process alive)
+        the server had 31391744 bytes (29.94 MiB), 5177344 of them from the chunk that was running
+  PASS  pid 26917 resumed at byte 31391744, 2.8 s after the kill, started by the job, without opening the app
+  PASS  SHA-256 matches: 3f3ebbe3ed8469fb91b22653f4de0b39eb7eb07677aae2b284b837e1fa81f505
+  PASS  one upload was created, and the server stored each byte once (67108864 bytes)
+  PASS  the reopened app shows Completed
+
+PROCESS DEATH  The upload resumes in a new process
+        killed pid 27018 with SIGKILL (am kill left the process alive)
+        the server had 31456796 bytes (30.00 MiB), 5242396 of them from the chunk that was running
+  PASS  pid 27144 resumed at byte 31456796, 2.8 s after the kill, started by the job, without opening the app
+  PASS  SHA-256 matches: 268494d08ac1d35d37c5d0a56ade60c586629915cf5603959eaa8610ca43e703
+  PASS  one upload was created, and the server stored each byte once (67108864 bytes)
+  PASS  the reopened app shows Completed
+
+PROCESS DEATH  The upload resumes in a new process
+        killed pid 27237 with SIGKILL (am kill left the process alive)
+        the server had 31391744 bytes (29.94 MiB), 5177344 of them from the chunk that was running
+  PASS  pid 27388 resumed at byte 31391744, 52.2 s after the kill, started by the watchdog, without opening the app
+  PASS  SHA-256 matches: a84e8f22ce3a24d59ebc1f986507ca47821fb9b8808646f049df8272e75007fc
+  PASS  one upload was created, and the server stored each byte once (67108864 bytes)
+  PASS  the reopened app shows Completed
+7 of 10 runs of this APK: job, 1.9 2 2.1 2.3 2.3 2.8 2.8 s
+3 of 10 runs of this APK: watchdog, 51.6 52.2 52.4 s
+
+=== session 3 of 5: npm run verify:emulator -- processDeath --repeat 5
+date      2026-12-25T04:05:02.709Z
+device    sdk_gphone64_arm64 (emulator), API 36, google/sdk_gphone64_arm64/emu64a:16/BE2A.250530.026.F3/13894323:userdebug/dev-keys
+build     release APK, expo 58.1.5, react-native 0.88.2, work-runtime 2.11.2, okhttp 4.9.2
+transfer  64.00 MiB random file, 5.00 MiB chunks, server reads 4.00 MiB/s
+
+PROCESS DEATH  The upload resumes in a new process
+        killed pid 32720 with SIGKILL (am kill left the process alive)
+        the server had 31391744 bytes (29.94 MiB), 5177344 of them from the chunk that was running
+  PASS  pid 631 resumed at byte 31391744, 52.2 s after the kill, started by the watchdog, without opening the app
+  PASS  SHA-256 matches: 0ed45dedee9195d4b9c2b3adf66152097414c0b2b8e354ffa886868c515c39dd
+  PASS  one upload was created, and the server stored each byte once (67108864 bytes)
+  PASS  the reopened app shows Completed
+
+PROCESS DEATH  The upload resumes in a new process
+        killed pid 1036 with SIGKILL (am kill left the process alive)
+        the server had 31424408 bytes (29.97 MiB), 5210008 of them from the chunk that was running
+  PASS  pid 1320 resumed at byte 31424408, 52.2 s after the kill, started by the watchdog, without opening the app
+  PASS  SHA-256 matches: 4dc24577d6c899a20571dd3a914a9420a7834975c943dd477780e6e75139fad1
+  PASS  one upload was created, and the server stored each byte once (67108864 bytes)
+  PASS  the reopened app shows Completed
+
+PROCESS DEATH  The upload resumes in a new process
+        killed pid 1602 with SIGKILL (am kill left the process alive)
+        the server had 31456796 bytes (30.00 MiB), 5242396 of them from the chunk that was running
+  PASS  pid 1925 resumed at byte 31456796, 2.6 s after the kill, started by the job, without opening the app
+  PASS  SHA-256 matches: d960beac2a60b1fcfc3c2eb6be432919bac3b4f80d4cfa4ebb23788729a8be13
+  PASS  one upload was created, and the server stored each byte once (67108864 bytes)
+  PASS  the reopened app shows Completed
+
+PROCESS DEATH  The upload resumes in a new process
+        killed pid 2119 with SIGKILL (am kill left the process alive)
+        the server had 34864876 bytes (33.25 MiB), 3407596 of them from the chunk that was running
+  PASS  pid 2361 resumed at byte 34864876, 0.7 s after the kill, started by the job, without opening the app
+  PASS  SHA-256 matches: b861833e01a203f8161774002e0a13eb3a80d0203d735c16dac3798da0138ab3
+  PASS  one upload was created, and the server stored each byte once (67108864 bytes)
+  PASS  the reopened app shows Completed
+
+PROCESS DEATH  The upload resumes in a new process
+        killed pid 2618 with SIGKILL (am kill left the process alive)
+        the server had 31399936 bytes (29.95 MiB), 5185536 of them from the chunk that was running
+  PASS  pid 2937 resumed at byte 31399936, 52.3 s after the kill, started by the watchdog, without opening the app
+  PASS  SHA-256 matches: 3112dc3a448ebd0d3300cbf6c06552ba8feda49c2cf4666c08a4fa73a775bc66
+  PASS  one upload was created, and the server stored each byte once (67108864 bytes)
+  PASS  the reopened app shows Completed
+9 of 15 runs of this APK: job, 0.7 1.9 2 2.1 2.3 2.3 2.6 2.8 2.8 s
+6 of 15 runs of this APK: watchdog, 51.6 52.2 52.2 52.2 52.3 52.4 s
+
+=== session 4 of 5: npm run verify:emulator -- processDeath --repeat 5
+date      2026-12-25T04:15:40.653Z
+device    sdk_gphone64_arm64 (emulator), API 36, google/sdk_gphone64_arm64/emu64a:16/BE2A.250530.026.F3/13894323:userdebug/dev-keys
+build     release APK, expo 58.1.5, react-native 0.88.2, work-runtime 2.11.2, okhttp 4.9.2
+transfer  64.00 MiB random file, 5.00 MiB chunks, server reads 4.00 MiB/s
+
+PROCESS DEATH  The upload resumes in a new process
+        killed pid 4574 with SIGKILL (am kill left the process alive)
+        the server had 31399728 bytes (29.95 MiB), 5185328 of them from the chunk that was running
+  PASS  pid 4709 resumed at byte 31399728, 2.1 s after the kill, started by the job, without opening the app
+  PASS  SHA-256 matches: fa7511cbd8698ecd1cfe77de97aed1c9f4d3826a32c4e7f1e6f5c788b7bf024f
+  PASS  one upload was created, and the server stored each byte once (67108864 bytes)
+  PASS  the reopened app shows Completed
+
+PROCESS DEATH  The upload resumes in a new process
+        killed pid 4830 with SIGKILL (am kill left the process alive)
+        the server had 31456796 bytes (30.00 MiB), 5242396 of them from the chunk that was running
+  PASS  pid 4981 resumed at byte 31456796, 2.4 s after the kill, started by the job, without opening the app
+  PASS  SHA-256 matches: df813decc7b3d5bfb5db6f0683540a0dbb52b537f294ee0e47e7d4499f7334b0
+  PASS  one upload was created, and the server stored each byte once (67108864 bytes)
+  PASS  the reopened app shows Completed
+
+PROCESS DEATH  The upload resumes in a new process
+        killed pid 5097 with SIGKILL (am kill left the process alive)
+        the server had 31456796 bytes (30.00 MiB), 5242396 of them from the chunk that was running
+  PASS  pid 5232 resumed at byte 31456796, 2.4 s after the kill, started by the job, without opening the app
+  PASS  SHA-256 matches: 584184c3ec65eae786ccbc57cb867b7fa78a84af6563fdc20cb4f6936e628481
+  PASS  one upload was created, and the server stored each byte once (67108864 bytes)
+  PASS  the reopened app shows Completed
+
+PROCESS DEATH  The upload resumes in a new process
+        killed pid 5354 with SIGKILL (am kill left the process alive)
+        the server had 31456796 bytes (30.00 MiB), 5242396 of them from the chunk that was running
+  PASS  pid 5517 resumed at byte 31456796, 2.3 s after the kill, started by the job, without opening the app
+  PASS  SHA-256 matches: ef811635a149b9007a499162d6372321f4d2e4a50c4119d363dfc6b4eba5eecd
+  PASS  one upload was created, and the server stored each byte once (67108864 bytes)
+  PASS  the reopened app shows Completed
+
+PROCESS DEATH  The upload resumes in a new process
+        killed pid 5635 with SIGKILL (am kill left the process alive)
+        the server had 31448932 bytes (29.99 MiB), 5234532 of them from the chunk that was running
+  PASS  pid 5771 resumed at byte 31448932, 2.6 s after the kill, started by the job, without opening the app
+  PASS  SHA-256 matches: b351200c0222f6d315f85b63a8fd22f1d94ed2b71d61c87472a9744b5837a5ed
+  PASS  one upload was created, and the server stored each byte once (67108864 bytes)
+  PASS  the reopened app shows Completed
+14 of 20 runs of this APK: job, 0.7 1.9 2 2.1 2.1 2.3 2.3 2.3 2.4 2.4 2.6 2.6 2.8 2.8 s
+6 of 20 runs of this APK: watchdog, 51.6 52.2 52.2 52.2 52.3 52.4 s
+
+=== session 5 of 5: npm run verify:emulator -- processDeath --repeat 5
+date      2026-12-25T04:28:52.776Z
+device    sdk_gphone64_arm64 (emulator), API 36, google/sdk_gphone64_arm64/emu64a:16/BE2A.250530.026.F3/13894323:userdebug/dev-keys
+build     release APK, expo 58.1.5, react-native 0.88.2, work-runtime 2.11.2, okhttp 4.9.2
+transfer  64.00 MiB random file, 5.00 MiB chunks, server reads 4.00 MiB/s
+
+PROCESS DEATH  The upload resumes in a new process
+        killed pid 10975 with SIGKILL (am kill left the process alive)
+        the server had 31391744 bytes (29.94 MiB), 5177344 of them from the chunk that was running
+  PASS  pid 11114 resumed at byte 31391744, 52.3 s after the kill, started by the watchdog, without opening the app
+  PASS  SHA-256 matches: e43f4e87371effdbf7a4d6896d31be622130133b4f01112f3565bbd9ca57a9ff
+  PASS  one upload was created, and the server stored each byte once (67108864 bytes)
+  PASS  the reopened app shows Completed
+
+PROCESS DEATH  The upload resumes in a new process
+        killed pid 11240 with SIGKILL (am kill left the process alive)
+        the server had 31457072 bytes (30.00 MiB), 5242672 of them from the chunk that was running
+  PASS  pid 11435 resumed at byte 31457072, 2.4 s after the kill, started by the job, without opening the app
+  PASS  SHA-256 matches: 58363193b336f219cf4a1519c331016f60a8d8573f8a5433f6590fc41b402028
+  PASS  one upload was created, and the server stored each byte once (67108864 bytes)
+  PASS  the reopened app shows Completed
+
+PROCESS DEATH  The upload resumes in a new process
+        killed pid 11543 with SIGKILL (am kill left the process alive)
+        the server had 31457004 bytes (30.00 MiB), 5242604 of them from the chunk that was running
+  PASS  pid 11671 resumed at byte 31457004, 2.2 s after the kill, started by the job, without opening the app
+  PASS  SHA-256 matches: 1ccb44833cd0e3198f9bee26279218e6b0cf16f2cc8cc70239a4fed839bcdf0a
+  PASS  one upload was created, and the server stored each byte once (67108864 bytes)
+  PASS  the reopened app shows Completed
+
+PROCESS DEATH  The upload resumes in a new process
+        killed pid 11790 with SIGKILL (am kill left the process alive)
+        the server had 31456796 bytes (30.00 MiB), 5242396 of them from the chunk that was running
+  PASS  pid 11920 resumed at byte 31456796, 52.4 s after the kill, started by the watchdog, without opening the app
+  PASS  SHA-256 matches: cf38889a1fbe02d1cbdff0bf4de87368136060991b6c65d34265eb5221349139
+  PASS  one upload was created, and the server stored each byte once (67108864 bytes)
+  PASS  the reopened app shows Completed
+
+PROCESS DEATH  The upload resumes in a new process
+        killed pid 12033 with SIGKILL (am kill left the process alive)
+        the server had 31391744 bytes (29.94 MiB), 5177344 of them from the chunk that was running
+  PASS  pid 12170 resumed at byte 31391744, 52.3 s after the kill, started by the watchdog, without opening the app
+  PASS  SHA-256 matches: 4a2fbceaee0120f046937caa4338e65eae3e15c3ac5b5d6777d25b5cd850d83f
+  PASS  one upload was created, and the server stored each byte once (67108864 bytes)
+  PASS  the reopened app shows Completed
+16 of 25 runs of this APK: job, 0.7 1.9 2 2.1 2.1 2.2 2.3 2.3 2.3 2.4 2.4 2.4 2.6 2.6 2.8 2.8 s
+9 of 25 runs of this APK: watchdog, 51.6 52.2 52.2 52.2 52.3 52.3 52.3 52.4 52.4 s
+

@@ -12,3 +12,24 @@ UploadEngineTest > a lost response to the last chunk still completes FAILED
 23 tests completed, 3 failed
 
 The line was restored and the same command passed (raw output in kotlin-tests.txt).
+
+
+Later, two more breaks for the watchdog. Raw output:
+
+== Break 2: the alarm never gives up
+25c25
+<     .filter { it.hasWorkLeft && it.rescues < MAX_RESCUES }
+---
+>     .filter { it.hasWorkLeft }
+> Task :andirayka-resumable-upload:testDebugUnitTest FAILED
+WatchdogTest > without progress the delay doubles and then the alarms end FAILED
+28 tests completed, 1 failed
+== Break 3: every run resets the rescue count, also without new bytes
+66c66
+<         it.copy(bytesConfirmed = offset, state = next, rescues = if (offset > it.bytesConfirmed) 0 else it.rescues)
+---
+>         it.copy(bytesConfirmed = offset, state = next, rescues = 0)
+> Task :andirayka-resumable-upload:testDebugUnitTest FAILED
+UploadEngineTest > only new bytes reset the rescue count FAILED
+28 tests completed, 1 failed
+restored, exit 0

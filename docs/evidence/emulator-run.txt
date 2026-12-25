@@ -1,19 +1,22 @@
-date      2026-12-25T02:11:20.484Z
+The seven scenarios of verify:emulator, on the build with the watchdog, run in three shorter sessions.
+
+=== session 1: npm run verify:emulator -- control processDeath outage
+date      2026-12-25T04:34:24.408Z
 device    sdk_gphone64_arm64 (emulator), API 36, google/sdk_gphone64_arm64/emu64a:16/BE2A.250530.026.F3/13894323:userdebug/dev-keys
 build     release APK, expo 58.1.5, react-native 0.88.2, work-runtime 2.11.2, okhttp 4.9.2
 transfer  64.00 MiB random file, 5.00 MiB chunks, server reads 4.00 MiB/s
 
 CONTROL  A plain fetch upload dies with the process
-        killed with am kill
-  PASS  the request broke after 30.56 MiB of 64.00 MiB
+        killed with SIGKILL (am kill left the process alive)
+  PASS  the request broke after 34.63 MiB of 64.00 MiB
   PASS  no request reached the server in the next 45 s
   PASS  the reopened app knows nothing about it
 
 PROCESS DEATH  The upload resumes in a new process
-        killed pid 32560 with SIGKILL (am kill left the process alive)
+        killed pid 12602 with SIGKILL (am kill left the process alive)
         the server had 31391744 bytes (29.94 MiB), 5177344 of them from the chunk that was running
-  PASS  pid 32716 resumed at byte 31391744, 1.5 s after the kill, without opening the app
-  PASS  SHA-256 matches: 6add0554b99e3cb1a47dc7cc4d79039c61f92bba298e6a52bc584bad76ba3783
+  PASS  pid 12748 resumed at byte 31391744, 1.6 s after the kill, started by the job, without opening the app
+  PASS  SHA-256 matches: df35733dbac788672ff6542b74a6b507bf3acc8061d5360b06bf37d2dbb0d5b7
   PASS  one upload was created, and the server stored each byte once (67108864 bytes)
   PASS  the reopened app shows Completed
 
@@ -21,23 +24,47 @@ OUTAGE  The server dies in the middle of a chunk
   PASS  the server is down (ECONNREFUSED) with 16908012 bytes, 1179372 bytes into a chunk
   PASS  the app shows Waiting to retry
   PASS  the app asked for the offset and resumed at byte 16908012
-  PASS  SHA-256 matches: bce0049c3c3003bbe2e0560df14e8144b30c8d4916144c6400c1d82b89405b58
+  PASS  SHA-256 matches: 0698cd0840370a87af2e0cf25c4263f7897a5f7d026d2743d7f82b012d6d9cb0
+
+ALL 3 SCENARIOS PASSED
+
+=== session 2: npm run verify:emulator -- duplicate cancel watchdogLimits
+date      2026-12-25T04:44:06.219Z
+device    sdk_gphone64_arm64 (emulator), API 36, google/sdk_gphone64_arm64/emu64a:16/BE2A.250530.026.F3/13894323:userdebug/dev-keys
+build     release APK, expo 58.1.5, react-native 0.88.2, work-runtime 2.11.2, okhttp 4.9.2
+transfer  64.00 MiB random file, 5.00 MiB chunks, server reads 4.00 MiB/s
 
 DUPLICATE  Starting the same file again
-  PASS  two extra starts while uploading, at most 27.31 MiB in
-  PASS  SHA-256 matches: 5affebe5bf93c1bd3e166dde41680c72ba623ce0db86243bb48e4451c65442e6
+  PASS  two extra starts while uploading, at most 27.75 MiB in
+  PASS  SHA-256 matches: 4375beb590d63c76968c69a96831afa751f0ee821f5bc3f6e5e86c03afee4866
   PASS  one upload was created, and the server stored each byte once (67108864 bytes)
   PASS  the running upload was not restarted (one offset request)
   PASS  a start after completion sent no request
 
 CANCEL  The upload stops and the partial file goes away
   PASS  the server deleted the partial file after 27.50 MiB
+  PASS  no alarm is left
   PASS  no request reached the server in the next 15 s
+
+WATCHDOG  The alarm never adds a second worker, and it gives up
+  PASS  an alarm is pending while the upload runs
+  PASS  two alarms during the upload changed nothing (one offset request, no conflict)
+  PASS  with the server down, no alarm was left after 6 rescues without progress (12 alarms sent by this script)
+  PASS  SHA-256 matches: 926d9d4aba08bc1103cf3b50785e646437e38caa8b589dcee1520f238a31983c
+  PASS  WorkManager still finished the upload, and no alarm is left
+
+ALL 3 SCENARIOS PASSED
+
+=== session 3: npm run verify:emulator -- forceStop
+date      2026-12-25T04:57:54.483Z
+device    sdk_gphone64_arm64 (emulator), API 36, google/sdk_gphone64_arm64/emu64a:16/BE2A.250530.026.F3/13894323:userdebug/dev-keys
+build     release APK, expo 58.1.5, react-native 0.88.2, work-runtime 2.11.2, okhttp 4.9.2
+transfer  64.00 MiB random file, 5.00 MiB chunks, server reads 4.00 MiB/s
 
 LIMIT  Force-stop blocks all work until the app is opened
   PASS  after a force-stop, no request reached the server in 60 s
-  PASS  opening the app resumed at byte 22683440
-  PASS  SHA-256 matches: d69fe701d6fadf71769663a459074c8626601f413b30f63a98951ecdab53ce9f
+  PASS  opening the app resumed at byte 20971520
+  PASS  SHA-256 matches: 2b2e6444074f8af15e7e9d010a66c0c13cd22f77f82e122dcda81e1f986bf6df
   PASS  one upload was created, and the server stored each byte once (67108864 bytes)
 
-ALL 6 SCENARIOS PASSED
+ALL 1 SCENARIOS PASSED

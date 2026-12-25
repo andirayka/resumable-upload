@@ -1,0 +1,188 @@
+Process death on the build before the watchdog. Emulators (sdk_gphone64_arm64), API 36, release APK, 25 December 2026.
+Same scenario as `verify:emulator -- processDeath`. Lines are copied from the raw logs; long dumps are cut to the relevant part.
+
+13 kills: 10 resumed, 3 stalled.
+
+--- resumable-upload-rerun.log
+date      2026-12-25T03:05:19.117Z
+FAILED  Error: Timed out after 120000 ms: a new offset request
+--- probe.log
+date      2026-12-25T03:12:57.066Z
+  PASS  pid 9765 resumed at byte 31457004, 2.1 s after the kill, without opening the app
+  PASS  pid 10015 resumed at byte 31457004, 1.9 s after the kill, without opening the app
+  PASS  pid 10260 resumed at byte 31457004, 2.4 s after the kill, without opening the app
+--- probe2.log
+date      2026-12-25T03:15:57.182Z
+  PASS  pid 10792 resumed at byte 31456796, 2.6 s after the kill, without opening the app
+FAILED  Error: Timed out after 120000 ms: a new offset request
+--- probe3.log
+date      2026-12-25T03:21:07.507Z
+  PASS  pid 11382 resumed at byte 31457004, 2.1 s after the kill, without opening the app
+  PASS  pid 11613 resumed at byte 31424512, 2.0 s after the kill, without opening the app
+  PASS  pid 11880 resumed at byte 31457004, 2.1 s after the kill, without opening the app
+  PASS  pid 12103 resumed at byte 31391744, 1.4 s after the kill, without opening the app
+  PASS  pid 12328 resumed at byte 31457004, 2.0 s after the kill, without opening the app
+  PASS  pid 12556 resumed at byte 31456796, 1.9 s after the kill, without opening the app
+STALLED at 15 s
+STILL STALLED after 615353 ms
+OPENING THE APP RESUMED IT
+FAILED  Error: captured
+
+--- third stall, dumpsys jobscheduler, 15 s after the kill
+  JOB androidx.work.systemjobscheduler:u0a264/0: bb83bae @androidx.work.systemjobscheduler@com.andirayka.resumableupload/androidx.work.impl.background.systemjob.SystemJobService
+    u0a264 tag=*job*r/@androidx.work.systemjobscheduler@com.andirayka.resumableupload/androidx.work.impl.background.systemjob.SystemJobService
+    Source: uid=u0a264 user=0 pkg=com.andirayka.resumableupload
+    JobInfo:
+      Service: com.andirayka.resumableupload/androidx.work.impl.background.systemjob.SystemJobService
+      Priority: 300 [DEFAULT]
+      Internal flags: 1 HAS_FOREGROUND_EXEMPTION
+      Requires: charging=false batteryNotLow=false deviceIdle=false
+      Extras: mParcelledData.dataSize=248
+      Network type: NetworkRequest [ NONE id=0, [ Capabilities: INTERNET&TRUSTED&VALIDATED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10264 UnderlyingNetworks: Null] ]
+      Backoff: policy=1 initial=+10s0ms
+    Required constraints: CONNECTIVITY [0x10000000]
+    Dynamic constraints:
+    Satisfied constraints: CONNECTIVITY FLEXIBILITY DEVICE_NOT_DOZING BACKGROUND_NOT_RESTRICTED WITHIN_QUOTA [0x13600000]
+    Unsatisfied constraints:
+    Constraint history:
+      -15s88ms = CONNECTIVITY [0x10000000]
+      -15s88ms = CONNECTIVITY FLEXIBILITY [0x10200000]
+      -15s88ms = CONNECTIVITY FLEXIBILITY BACKGROUND_NOT_RESTRICTED [0x10600000]
+      -15s88ms = CONNECTIVITY FLEXIBILITY DEVICE_NOT_DOZING BACKGROUND_NOT_RESTRICTED [0x12600000]
+      -15s88ms = CONNECTIVITY FLEXIBILITY DEVICE_NOT_DOZING BACKGROUND_NOT_RESTRICTED WITHIN_QUOTA [0x13600000]
+    Tracking: CONNECTIVITY QUOTA
+    Implicit constraints:
+      readyNotDozing: true
+      readyNotRestrictedInBg: true
+      readyComponentEnabled: true
+    Started with foreground flag: false
+    Network: 101
+    Standby bucket: ACTIVE
+    Enqueue time: -15s88ms
+    Run time: earliest=none, latest=none, original latest=none
+    Cumulative execution time=+7s336ms
+    Num system stops: 1
+    Last failed run: 2026-12-25 10:25:23
+    Restricted due to: none.
+    Ready: true (job=true user=true !restricted=true !pending=true !active=true !backingup=true comp=true)
+
+Pending queue:
+  None
+
+Active jobs:
+  N/A
+
+--- third stall, dumpsys jobscheduler, about 150 s after the kill
+  JOB androidx.work.systemjobscheduler:u0a264/0: bb83bae @androidx.work.systemjobscheduler@com.andirayka.resumableupload/androidx.work.impl.background.systemjob.SystemJobService
+    u0a264 tag=*job*r/@androidx.work.systemjobscheduler@com.andirayka.resumableupload/androidx.work.impl.background.systemjob.SystemJobService
+    Source: uid=u0a264 user=0 pkg=com.andirayka.resumableupload
+    JobInfo:
+      Service: com.andirayka.resumableupload/androidx.work.impl.background.systemjob.SystemJobService
+      Priority: 300 [DEFAULT]
+      Internal flags: 1 HAS_FOREGROUND_EXEMPTION
+      Requires: charging=false batteryNotLow=false deviceIdle=false
+      Extras: mParcelledData.dataSize=248
+      Network type: NetworkRequest [ NONE id=0, [ Capabilities: INTERNET&TRUSTED&VALIDATED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10264 UnderlyingNetworks: Null] ]
+      Backoff: policy=1 initial=+10s0ms
+    Required constraints: CONNECTIVITY [0x10000000]
+    Dynamic constraints:
+    Satisfied constraints: CONNECTIVITY FLEXIBILITY DEVICE_NOT_DOZING BACKGROUND_NOT_RESTRICTED WITHIN_QUOTA [0x13600000]
+    Unsatisfied constraints:
+    Constraint history:
+      -2m30s222ms = CONNECTIVITY [0x10000000]
+      -2m30s222ms = CONNECTIVITY FLEXIBILITY [0x10200000]
+      -2m30s222ms = CONNECTIVITY FLEXIBILITY BACKGROUND_NOT_RESTRICTED [0x10600000]
+      -2m30s222ms = CONNECTIVITY FLEXIBILITY DEVICE_NOT_DOZING BACKGROUND_NOT_RESTRICTED [0x12600000]
+      -2m30s222ms = CONNECTIVITY FLEXIBILITY DEVICE_NOT_DOZING BACKGROUND_NOT_RESTRICTED WITHIN_QUOTA [0x13600000]
+    Tracking: CONNECTIVITY QUOTA
+    Implicit constraints:
+      readyNotDozing: true
+      readyNotRestrictedInBg: true
+      readyComponentEnabled: true
+    Started with foreground flag: false
+    Network: 101
+    Standby bucket: ACTIVE
+    Enqueue time: -2m30s222ms
+    Run time: earliest=none, latest=none, original latest=none
+    Cumulative execution time=+7s336ms
+    Num system stops: 1
+    Last failed run: 2026-12-25 10:25:23
+    Restricted due to: none.
+    Ready: true (job=true user=true !restricted=true !pending=true !active=true !backingup=true comp=true)
+
+Pending queue:
+  None
+
+Active jobs:
+  N/A
+
+--- third stall, dumpsys jobscheduler, 615 s after the kill, just before the app was opened
+  JOB androidx.work.systemjobscheduler:u0a264/0: bb83bae @androidx.work.systemjobscheduler@com.andirayka.resumableupload/androidx.work.impl.background.systemjob.SystemJobService
+    u0a264 tag=*job*r/@androidx.work.systemjobscheduler@com.andirayka.resumableupload/androidx.work.impl.background.systemjob.SystemJobService
+    Source: uid=u0a264 user=0 pkg=com.andirayka.resumableupload
+    JobInfo:
+      Service: com.andirayka.resumableupload/androidx.work.impl.background.systemjob.SystemJobService
+      Priority: 300 [DEFAULT]
+      Internal flags: 1 HAS_FOREGROUND_EXEMPTION
+      Requires: charging=false batteryNotLow=false deviceIdle=false
+      Extras: mParcelledData.dataSize=248
+      Network type: NetworkRequest [ NONE id=0, [ Capabilities: INTERNET&TRUSTED&VALIDATED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10264 UnderlyingNetworks: Null] ]
+      Backoff: policy=1 initial=+10s0ms
+    Required constraints: CONNECTIVITY [0x10000000]
+    Dynamic constraints:
+    Satisfied constraints: CONNECTIVITY FLEXIBILITY DEVICE_NOT_DOZING BACKGROUND_NOT_RESTRICTED WITHIN_QUOTA [0x13600000]
+    Unsatisfied constraints:
+    Constraint history:
+      -10m15s394ms = CONNECTIVITY [0x10000000]
+      -10m15s394ms = CONNECTIVITY FLEXIBILITY [0x10200000]
+      -10m15s394ms = CONNECTIVITY FLEXIBILITY BACKGROUND_NOT_RESTRICTED [0x10600000]
+      -10m15s394ms = CONNECTIVITY FLEXIBILITY DEVICE_NOT_DOZING BACKGROUND_NOT_RESTRICTED [0x12600000]
+      -10m15s394ms = CONNECTIVITY FLEXIBILITY DEVICE_NOT_DOZING BACKGROUND_NOT_RESTRICTED WITHIN_QUOTA [0x13600000]
+    Tracking: CONNECTIVITY QUOTA
+    Implicit constraints:
+      readyNotDozing: true
+      readyNotRestrictedInBg: true
+      readyComponentEnabled: true
+    Started with foreground flag: false
+    Network: 101
+    Standby bucket: ACTIVE
+    Enqueue time: -10m15s394ms
+    Run time: earliest=none, latest=none, original latest=none
+    Cumulative execution time=+7s336ms
+    Num system stops: 1
+    Last failed run: 2026-12-25 10:25:23
+    Restricted due to: none.
+    Ready: true (job=true user=true !restricted=true !pending=true !active=true !backingup=true comp=true)
+
+Pending queue:
+  None
+
+Active jobs:
+  N/A
+
+--- logcat, a good run: "Start proc" follows the death at once
+12-25 10:24:51.457   626  1766 I ActivityManager: Process com.andirayka.resumableupload (pid 12436) has died: prcl TRNB
+12-25 10:24:51.458   626  1766 W ActivityManager: Scheduling restart of crashed service com.andirayka.resumableupload/androidx.work.impl.background.systemjob.SystemJobService in 1000ms for connection
+12-25 10:24:51.499   626   672 I ActivityManager: Start proc 12556:com.andirayka.resumableupload/u0a264 for service {com.andirayka.resumableupload/androidx.work.impl.background.systemjob.SystemJobService}
+
+--- logcat, the third stall: no "Start proc"
+12-25 10:25:23.531   626  1675 I ActivityManager: Process com.andirayka.resumableupload (pid 12651) has died: prcl TRNB
+12-25 10:25:23.532   626  1675 W ActivityManager: Scheduling restart of crashed service com.andirayka.resumableupload/androidx.work.impl.background.systemjob.SystemJobService in 1000ms for connection
+
+--- logcat, the second stall: the network callback still reached the old, dying job
+12-25 10:17:50.044   626   656 I ActivityManager: Process com.andirayka.resumableupload (pid 10944) has died: prcl TRNB
+12-25 10:17:50.048   626   656 W ActivityManager: Scheduling restart of crashed service com.andirayka.resumableupload/androidx.work.impl.background.systemjob.SystemJobService in 1000ms for connection
+12-25 10:17:50.058   626   723 E JobServiceContext: Error sending onNetworkChanged to client.
+12-25 10:17:50.058   626   723 E JobServiceContext: android.os.DeadObjectException
+12-25 10:17:50.058   626   723 E JobServiceContext: 	at android.os.BinderProxy.transactNative(Native Method)
+12-25 10:17:50.058   626   723 E JobServiceContext: 	at android.os.BinderProxy.transact(BinderProxy.java:592)
+12-25 10:17:50.058   626   723 E JobServiceContext: 	at android.app.job.IJobService$Stub$Proxy.onNetworkChanged(IJobService.java:221)
+12-25 10:17:50.058   626   723 E JobServiceContext: 	at com.android.server.job.JobServiceContext.informOfNetworkChangeLocked(JobServiceContext.java:741)
+12-25 10:17:50.058   626   723 E JobServiceContext: 	at com.android.server.job.JobSchedulerService.onNetworkChanged(JobSchedulerService.java:2544)
+12-25 10:17:50.058   626   723 E JobServiceContext: 	at com.android.server.job.controllers.ConnectivityController.updateConstraintsSatisfied(ConnectivityController.java:1447)
+12-25 10:17:50.058   626   723 E JobServiceContext: 	at com.android.server.job.controllers.ConnectivityController.updateTrackedJobsLocked(ConnectivityController.java:1541)
+12-25 10:17:50.058   626   723 E JobServiceContext: 	at com.android.server.job.controllers.ConnectivityController.updateTrackedJobsLocked(ConnectivityController.java:1500)
+12-25 10:17:50.058   626   723 E JobServiceContext: 	at com.android.server.job.controllers.ConnectivityController.-$$Nest$mupdateTrackedJobsLocked(ConnectivityController.java:0)
+12-25 10:17:50.058   626   723 E JobServiceContext: 	at com.android.server.job.controllers.ConnectivityController$UidDefaultNetworkCallback.onBlockedStatusChanged(ConnectivityController.java:2109)
+12-25 10:17:50.058   626   723 E JobServiceContext: 	at android.net.ConnectivityManager$CallbackHandler.handleMessage(ConnectivityManager.java:4711)
+12-25 10:17:50.058   626   723 E JobServiceContext: 	at android.os.Handler.dispatchMessage(Handler.java:110)

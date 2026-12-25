@@ -82,12 +82,22 @@ observeUploads ◀── record changed ◀─────────┘
 
 on a network error or 5xx:  wait 1, 2, 4, 8 s, then hand back to WorkManager (10 s backoff, doubling)
 on process death:           Android runs the work again, and it starts with HEAD
+if Android does not:        a watchdog alarm starts the process, 30 s or more after the last saved change
 ```
 
 The code is in [`android/src/main/java/com/andirayka/upload`](android/src/main/java/com/andirayka/upload):
 `UploadEngine` holds the logic and has no Android dependency, `TusClient` speaks HTTP, `UploadStore` saves
-records, and `Uploads` connects them to WorkManager. The reasons behind the design are in
+records, `Uploads` connects them to WorkManager, and `Watchdog` covers the case below. The reasons behind the design are in
 [docs/decisions.md](docs/decisions.md).
+
+### The stall we found
+
+WorkManager alone was not reliable. In 13 process deaths on the emulator, 3 uploads did not resume. One was
+still stalled after more than 10 minutes, although Android listed its job as ready to run. After a process
+death, JobScheduler puts the job back in its list but does not always look at that list again. So the library
+keeps one inexact alarm pending while an upload has work left. If the process dies and nothing else restarts
+it, the alarm does. The analysis, the limits of the alarm and the rejected options are in
+[decision 2](docs/decisions.md#2-workmanager-plus-a-watchdog-alarm).
 
 The server must support [tus 1.0.0](https://tus.io/protocols/resumable-upload) with the `creation` and
 `termination` extensions. [`server/server.mjs`](server/server.mjs) is a small one for this demo. It stores
@@ -106,7 +116,8 @@ cd example && npx expo prebuild --platform android --no-install && cd ..
 npm run test:kotlin       # JVM unit tests of the upload logic
 
 (cd example/android && ./gradlew :app:assembleRelease -PreactNativeArchitectures=arm64-v8a)
-npm run verify:emulator   # the full failure and recovery run, about 5 minutes
+npm run verify:emulator   # the full failure and recovery run, about 8 minutes
+npm run verify:emulator -- processDeath --repeat 5    # adds 5 rows to docs/evidence/process-death-runs.tsv
 ```
 
 `verify:emulator` needs one running emulator with an image that has root (any image without Google Play).
@@ -124,17 +135,28 @@ OkHttp 4.9.2. A 64 MiB random file, 5 MiB chunks, a new file for every row. The 
 
 | Scenario | Result on the server |
 | --- | --- |
-| **Control:** plain `fetch`, process killed | The request broke at 30.56 MiB. Nothing followed in 45 s, and the reopened app knew nothing about it. |
-| **Process killed** during an upload | A new process resumed at byte 31,391,744, 1.5 s after the kill, without opening the app. SHA-256 matches. |
+| **Control:** plain `fetch`, process killed | The request broke at 34.63 MiB. Nothing followed in 45 s, and the reopened app knew nothing about it. |
+| **Process killed** during an upload | Resumed in a new process without opening the app. SHA-256 matches. Times are below. |
 | **Server killed** 1.12 MiB into a chunk | Resumed at byte 16,908,012 after the server came back. SHA-256 matches. |
 | **Same file started** three times during the upload, and once after | One upload, each byte stored once. The last start sent no request. |
-| **Cancel** | The partial file was deleted. Nothing followed in 15 s. |
-| **Force-stop** in the background | Nothing for 60 s. Opening the app resumed at byte 22,683,440. SHA-256 matches. |
+| **Cancel** | The partial file was deleted. Nothing followed in 15 s, and no alarm was left. |
+| **Watchdog limits** | Two extra alarms during an upload did not start a second worker. With the server down, the alarms ended after six rescues, and WorkManager finished the upload when the server came back. |
+| **Force-stop** in the background | Nothing for 60 s. Opening the app resumed at byte 20,971,520. SHA-256 matches. |
+
+**Time from killing the process to the next chunk**, over repeated runs:
+
+| Build | Runs | Restarted by JobScheduler | Stalled |
+| --- | --- | --- | --- |
+| Before the watchdog | 13 | 10, in 1.4 to 2.6 s | 3 did not resume: two were watched for 2 minutes, one for more than 10 |
+| With the watchdog | 25 | 16, in 0.7 to 2.8 s | 9, all restarted by the alarm in 51.6 to **52.4 s** (the worst case) |
+
+Raw output: [before](docs/evidence/stall-before-fix.txt), [every run after](docs/evidence/process-death-runs.tsv).
+The stall itself is Android's and still happens. How often it happens on a phone is not known.
 
 The SHA-256 of the source is computed on the device, and the other one from the file on the server.
-`adb shell am kill` ends the app during the plain `fetch`, but not while the library uploads, because
-Android protects a process with a running job. There the script sends SIGKILL to the process instead, and
-checks that the app is not marked as force-stopped.
+The script tries `adb shell am kill` first. That never ended the process while the library uploaded, because
+Android protects a process with a running job, and it did not always end the plain `fetch` either. The script
+then sends SIGKILL, and checks that the app is not marked as force-stopped.
 
 These are emulator results. They do not prove how a phone behaves.
 
@@ -142,6 +164,9 @@ These are emulator results. They do not prove how a phone behaves.
 
 - **Force-stop.** After a force-stop from Settings, Android runs nothing for the app until someone opens
   it. The upload then continues.
+- **Slow recovery is possible.** When the watchdog has to step in, expect about a minute, not two seconds.
+  Its alarm is inexact and waits during Doze. After six rescues without new bytes it stops, and only
+  WorkManager's own retries are left.
 - **Long uploads.** Android stops a worker after about ten minutes and limits background jobs. The upload
   continues in later runs, but not without breaks. This was not tested here.
 - **The file must stay unchanged.** If its size or modification time changes, the upload fails with
