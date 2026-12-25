@@ -1,0 +1,27 @@
+npm run test:kotlin (JVM unit tests, debug variant), from the JUnit reports
+
+com.andirayka.upload.UploadEngineTest  tests=16 skipped=0 failures=0 errors=0  2026-12-25T01:54:59.255Z
+  uploads in chunks and sends a short last chunk
+  a server offset beyond the file fails
+  a refused upload fails without a retry
+  a new process continues from the server offset, not from the saved one
+  an expired upload starts again from zero
+  stop aborts a hanging request at once and leaves the upload queued
+  a cancel during an outage deletes the partial file later
+  headers go to the endpoint origin only
+  a lost response to the last chunk still completes
+  progress resets the retry budget
+  a changed source fails instead of mixing two files
+  a canceled upload deletes the partial file on the server
+  an outage leaves the upload waiting, then it recovers
+  a missing source fails before anything is created
+  a file of exactly two chunks needs two requests
+  an empty file completes without sending a chunk
+com.andirayka.upload.UploadStoreTest  tests=7 skipped=0 failures=0 errors=0  2026-12-25T01:54:59.786Z
+  every state survives a restart, except uploading which becomes queued
+  the id depends on the content version and the endpoint
+  updateActive never revives a finished upload
+  a repeated start keeps progress and takes the new headers
+  finished uploads are forgotten after a week, active ones are not
+  headers are not sent to JavaScript
+  a crash while writing keeps the previous record

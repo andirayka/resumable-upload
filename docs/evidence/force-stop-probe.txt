@@ -1,0 +1,37 @@
+One-off probe, not part of verify:emulator: am force-stop during an upload, in four app situations.
+'events a->b' is the server's request log before and after. In the last case the server came back
+right after the force-stop.
+
+date      2026-12-25T01:59:46.551Z
+device    sdk_gphone64_arm64 (emulator), API 36, google/sdk_gphone64_arm64/emu64a:16/BE2A.250530.026.F3/13894323:userdebug/dev-keys
+build     release APK, expo 58.1.5, react-native 0.88.2, work-runtime 2.11.2, okhttp 4.9.2
+transfer  64.00 MiB random file, 5.00 MiB chunks, server reads 4.00 MiB/s
+
+PROBE foreground
+stopped=true
+1998ms pid 14614->14772 stopped=false events 7->8
+11129ms pid 14614->14772 stopped=false events 7->18
+20257ms pid 14614->14772 stopped=false events 7->29
+29358ms pid 14614->14772 stopped=false events 7->29
+
+PROBE home
+stopped=true
+1104ms pid 14851-> stopped=true events 9->10
+10154ms pid 14851-> stopped=true events 9->10
+19209ms pid 14851-> stopped=true events 9->10
+28275ms pid 14851-> stopped=true events 9->10
+
+PROBE home
+stopped=true
+1110ms pid 15018-> stopped=true events 9->10
+10175ms pid 15018-> stopped=true events 9->10
+19237ms pid 15018-> stopped=true events 9->10
+28320ms pid 15018-> stopped=true events 9->10
+
+PROBE waiting
+stopped=true
+1123ms pid 15178-> stopped=true events 7->7
+10196ms pid 15178-> stopped=true events 7->7
+19248ms pid 15178-> stopped=true events 7->7
+28301ms pid 15178-> stopped=true events 7->7
+

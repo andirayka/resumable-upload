@@ -1,0 +1,14 @@
+Deliberate break: UploadEngine.transfer() trusted the offset saved on the device
+(record.bytesConfirmed) instead of asking the server (tus.offset). Then npm run test:kotlin:
+
+57c57
+<     var offset = tus.offset(remoteUrl)
+---
+>     var offset = record.bytesConfirmed
+> Task :andirayka-resumable-upload:testDebugUnitTest FAILED
+UploadEngineTest > a server offset beyond the file fails FAILED
+UploadEngineTest > a new process continues from the server offset, not from the saved one FAILED
+UploadEngineTest > a lost response to the last chunk still completes FAILED
+23 tests completed, 3 failed
+
+The line was restored and the same command passed (raw output in kotlin-tests.txt).

@@ -1,0 +1,43 @@
+date      2026-12-25T02:11:20.484Z
+device    sdk_gphone64_arm64 (emulator), API 36, google/sdk_gphone64_arm64/emu64a:16/BE2A.250530.026.F3/13894323:userdebug/dev-keys
+build     release APK, expo 58.1.5, react-native 0.88.2, work-runtime 2.11.2, okhttp 4.9.2
+transfer  64.00 MiB random file, 5.00 MiB chunks, server reads 4.00 MiB/s
+
+CONTROL  A plain fetch upload dies with the process
+        killed with am kill
+  PASS  the request broke after 30.56 MiB of 64.00 MiB
+  PASS  no request reached the server in the next 45 s
+  PASS  the reopened app knows nothing about it
+
+PROCESS DEATH  The upload resumes in a new process
+        killed pid 32560 with SIGKILL (am kill left the process alive)
+        the server had 31391744 bytes (29.94 MiB), 5177344 of them from the chunk that was running
+  PASS  pid 32716 resumed at byte 31391744, 1.5 s after the kill, without opening the app
+  PASS  SHA-256 matches: 6add0554b99e3cb1a47dc7cc4d79039c61f92bba298e6a52bc584bad76ba3783
+  PASS  one upload was created, and the server stored each byte once (67108864 bytes)
+  PASS  the reopened app shows Completed
+
+OUTAGE  The server dies in the middle of a chunk
+  PASS  the server is down (ECONNREFUSED) with 16908012 bytes, 1179372 bytes into a chunk
+  PASS  the app shows Waiting to retry
+  PASS  the app asked for the offset and resumed at byte 16908012
+  PASS  SHA-256 matches: bce0049c3c3003bbe2e0560df14e8144b30c8d4916144c6400c1d82b89405b58
+
+DUPLICATE  Starting the same file again
+  PASS  two extra starts while uploading, at most 27.31 MiB in
+  PASS  SHA-256 matches: 5affebe5bf93c1bd3e166dde41680c72ba623ce0db86243bb48e4451c65442e6
+  PASS  one upload was created, and the server stored each byte once (67108864 bytes)
+  PASS  the running upload was not restarted (one offset request)
+  PASS  a start after completion sent no request
+
+CANCEL  The upload stops and the partial file goes away
+  PASS  the server deleted the partial file after 27.50 MiB
+  PASS  no request reached the server in the next 15 s
+
+LIMIT  Force-stop blocks all work until the app is opened
+  PASS  after a force-stop, no request reached the server in 60 s
+  PASS  opening the app resumed at byte 22683440
+  PASS  SHA-256 matches: d69fe701d6fadf71769663a459074c8626601f413b30f63a98951ecdab53ce9f
+  PASS  one upload was created, and the server stored each byte once (67108864 bytes)
+
+ALL 6 SCENARIOS PASSED
