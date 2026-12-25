@@ -3,6 +3,10 @@
 //
 // Needs: a built release APK, and an emulator image with root (`su`), i.e. any image without Google Play.
 // DEVICE selects the emulator. Without it, adb must see exactly one device.
+//
+//   verify-emulator.mjs                            every scenario once
+//   verify-emulator.mjs cancel outage              only these
+//   verify-emulator.mjs processDeath --repeat 5    adds 5 rows to docs/evidence/process-death-runs.tsv, good or bad
 import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
 import { once } from 'node:events';
@@ -10,6 +14,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { parseArgs } from 'node:util';
 
 import { sha256 } from '../server/server.mjs';
 
@@ -101,6 +106,16 @@ function screenshot(name) {
 }
 const openApp = () => shell(`am start -W -n ${APP}/.MainActivity`);
 const sourceSha = () => shell(`su 0 sha256sum /data/data/${APP}/files/sample.bin`).split(/\s/)[0];
+/** What Android started the process for: WorkManager's job service, or the watchdog's broadcast. */
+function startedBy(processId) {
+  const line = shell('logcat -d -s ActivityManager:I').split('\n').findLast((text) => text.includes(`Start proc ${processId}:${APP}/`));
+  if (line?.includes('SystemJobService')) return 'job';
+  if (line?.includes('WatchdogReceiver')) return 'watchdog';
+  return line ?? 'unknown';
+}
+/** The line below "Alarm{...}" names the receiver. Only pending alarms are printed in this form. */
+const alarmPending = () => /Alarm\{[^\n]*\n\s*tag=\*walarm\*:[^\n]*WatchdogReceiver/.test(shell('dumpsys alarm'));
+const fireWatchdog = () => shell(`su 0 am broadcast --user 0 -n ${APP}/com.andirayka.upload.WatchdogReceiver`);
 const isStopped = () => /User 0:.*\bstopped=true/.test(shell(`dumpsys package ${APP}`));
 
 /** A clean app, a new random file and an empty server. */
@@ -141,13 +156,19 @@ async function killProcess() {
   return { before, how, killedAt };
 }
 
-async function assertComplete(id) {
+/** The server has the whole file, in one upload. */
+async function assertStored(id) {
   await waitFor('all bytes on the server', () => storedBytes(id) === FILE_BYTES, 180_000);
-  await waitFor('the last request to end', () => totalReceived() === FILE_BYTES, 5000);
   const [onDevice, onServer] = [sourceSha(), await sha256(bin(id))];
   assert.equal(onServer, onDevice);
   assert.equal(events('create').length, 1);
   pass(`SHA-256 matches: ${onServer}`);
+}
+
+/** Also counts the received bytes. A killed server cannot log its last chunk, so not for those scenarios. */
+async function assertComplete(id) {
+  await assertStored(id);
+  await waitFor('the last request to end', () => totalReceived() === FILE_BYTES, 5000);
   pass(`one upload was created, and the server stored each byte once (${totalReceived()} bytes)`);
 }
 
@@ -177,7 +198,7 @@ const scenarios = {
     screenshot('uploading');
     const { before, how, killedAt } = await killProcess();
     note(`killed pid ${before} with ${how}`);
-    const head = await waitFor('a new offset request', () => events('head').find(({ time }) => time > killedAt), 120_000);
+    const head = await waitFor('a new offset request', () => events('head').find(({ time }) => time > killedAt), 300_000);
     const after = pid();
     const resumed = await waitFor('a resumed chunk', () => events('patch').find(({ time }) => time >= head.time));
     const last = events('patch_end').findLast(({ time }) => time <= head.time);
@@ -185,12 +206,48 @@ const scenarios = {
     assert.ok(after && after !== before);
     assert.ok(resumed.offset > 0);
     assert.equal(resumed.offset, last.offset + last.received);
-    pass(`pid ${after} resumed at byte ${resumed.offset}, ${((resumed.time - killedAt) / 1000).toFixed(1)} s after the kill, without opening the app`);
+    const seconds = ((resumed.time - killedAt) / 1000).toFixed(1);
+    const by = startedBy(after);
+    pass(`pid ${after} resumed at byte ${resumed.offset}, ${seconds} s after the kill, started by the ${by}, without opening the app`);
     await assertComplete(id);
     openApp();
     await seeText('Completed');
     screenshot('completed');
     pass('the reopened app shows Completed');
+    return { seconds, by, offset: resumed.offset };
+  },
+
+  async watchdogLimits() {
+    await reset('WATCHDOG  The alarm never adds a second worker, and it gives up');
+    const id = await startUpload(6 * MIB);
+    assert.equal(alarmPending(), true);
+    pass('an alarm is pending while the upload runs');
+    fireWatchdog();
+    fireWatchdog();
+    await sleep(2000);
+    assert.ok(storedBytes(id) < FILE_BYTES);
+    assert.equal(events('head').length, 1);
+    assert.equal(events('conflict').length, 0);
+    pass('two alarms during the upload changed nothing (one offset request, no conflict)');
+
+    await killServer();
+    await seeText('Waiting to retry');
+    await killProcess();
+    // Only an alarm that finds no worker running counts as a rescue, so this takes a few of them.
+    let alarms = 0;
+    await waitFor('the watchdog to give up', async () => {
+      if (!alarmPending()) return true;
+      fireWatchdog();
+      alarms += 1;
+      await sleep(5000);
+    }, 240_000);
+    const { rescues } = JSON.parse(shell(`su 0 sh -c 'cat /data/data/${APP}/no_backup/resumable-upload/*.json'`));
+    assert.equal(rescues, 6);
+    pass(`with the server down, no alarm was left after ${rescues} rescues without progress (${alarms} alarms sent by this script)`);
+    await startServer();
+    await assertStored(id);
+    await waitFor('the alarm to go away', () => !alarmPending(), 5000);
+    pass('WorkManager still finished the upload, and no alarm is left');
   },
 
   async outage() {
@@ -212,10 +269,7 @@ const scenarios = {
     assert.equal(head.event, 'head');
     assert.equal(patch.offset, atKill);
     pass(`the app asked for the offset and resumed at byte ${patch.offset}`);
-    await waitFor('all bytes on the server', () => storedBytes(id) === FILE_BYTES, 180_000);
-    assert.equal(await sha256(bin(id)), sourceSha());
-    assert.equal(events('create').length, 1);
-    pass(`SHA-256 matches: ${sourceSha()}`);
+    await assertStored(id);
   },
 
   async duplicate() {
@@ -243,6 +297,8 @@ const scenarios = {
     await waitFor('the delete', () => events('delete')[0]);
     assert.equal(fs.existsSync(bin(id)), false);
     pass(`the server deleted the partial file after ${inMib(totalReceived())}`);
+    await waitFor('the alarm to go away', () => !alarmPending(), 5000);
+    pass('no alarm is left');
     await seeText('Canceled');
     screenshot('canceled');
     const requests = events().length;
@@ -275,9 +331,36 @@ const scenarios = {
   },
 };
 
-const chosen = process.argv.slice(2);
+const { values, positionals: chosen } = parseArgs({ allowPositionals: true, options: { repeat: { type: 'string' } } });
 const names = chosen.length ? chosen : Object.keys(scenarios);
 const versions = (name) => JSON.parse(fs.readFileSync(path.join(ROOT, `example/node_modules/${name}/package.json`), 'utf8')).version;
+
+/** One row per run, also for a run that fails, so that nothing can be left out by accident. */
+async function repeatProcessDeath(times) {
+  const file = path.join(EVIDENCE, 'process-death-runs.tsv');
+  if (!fs.existsSync(file)) fs.writeFileSync(file, 'date\tapk\tresult\tresume_seconds\tstarted_by\toffset\n');
+  const apk = (await sha256(APK)).slice(0, 12);
+  let failures = 0;
+  for (let i = 0; i < times; i++) {
+    let row;
+    try {
+      const { seconds, by, offset } = await scenarios.processDeath();
+      row = ['ok', seconds, by, offset];
+    } catch (error) {
+      say(`  FAIL  ${error.message}`);
+      failures += 1;
+      row = ['failed', '', error.message.split('\n')[0], ''];
+    }
+    fs.appendFileSync(file, [new Date().toISOString(), apk, ...row].join('\t') + '\n');
+  }
+  const rows = fs.readFileSync(file, 'utf8').trim().split('\n').slice(1).map((line) => line.split('\t')).filter((row) => row[1] === apk);
+  for (const by of new Set(rows.map((row) => row[4]))) {
+    const times = rows.filter((row) => row[4] === by).map((row) => Number(row[3])).sort((a, b) => a - b);
+    say(`${times.length} of ${rows.length} runs of this APK: ${by}, ${times.join(' ')} s`);
+  }
+  assert.equal(failures, 0, `${failures} runs failed`);
+}
+
 let failed = true;
 fs.mkdirSync(IMAGES, { recursive: true });
 fs.mkdirSync(EVIDENCE, { recursive: true });
@@ -288,8 +371,13 @@ try {
   say(`transfer  ${inMib(FILE_BYTES)} random file, ${inMib(CHUNK)} chunks, server reads ${inMib(BYTES_PER_SECOND)}/s`);
   adb('install', '-r', APK);
   adb('reverse', `tcp:${PORT}`, `tcp:${PORT}`);
-  for (const name of names) await scenarios[name]();
-  say(`\nALL ${names.length} SCENARIOS PASSED`);
+  if (values.repeat) {
+    assert.deepEqual(names, ['processDeath'], '--repeat works with processDeath only');
+    await repeatProcessDeath(Number(values.repeat));
+  } else {
+    for (const name of names) await scenarios[name]();
+    say(`\nALL ${names.length} SCENARIOS PASSED`);
+  }
   failed = false;
 } catch (error) {
   say(`\nFAILED  ${error.stack}`);
