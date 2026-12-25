@@ -1,0 +1,10 @@
+node_modules/
+build/
+*.tgz
+.DS_Store
+.expo/
+.gradle/
+.kotlin/
+server/data/
+example/android/
+example/ios/

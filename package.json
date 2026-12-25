@@ -1,0 +1,46 @@
+{
+  "name": "@andirayka/resumable-upload",
+  "version": "0.1.0",
+  "description": "Android uploads for React Native that survive process death and resume from the last confirmed byte",
+  "license": "MIT",
+  "author": "Andi Rayka",
+  "repository": "github:andirayka/resumable-upload",
+  "keywords": [
+    "react-native",
+    "expo",
+    "android",
+    "upload",
+    "tus",
+    "workmanager"
+  ],
+  "main": "build/index.js",
+  "types": "build/index.d.ts",
+  "files": [
+    "build",
+    "android/build.gradle",
+    "android/src/main",
+    "expo-module.config.json"
+  ],
+  "scripts": {
+    "prepare": "rm -rf build && tsc -p tsconfig.build.json",
+    "typecheck": "tsc && tsc -p example",
+    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test src/*.test.ts server/*.test.mjs",
+    "check": "npm run typecheck && npm test",
+    "test:kotlin": "node scripts/gradle.mjs :andirayka-resumable-upload:testDebugUnitTest",
+    "verify:package": "node scripts/verify-package.mjs",
+    "verify:emulator": "node scripts/verify-emulator.mjs",
+    "server": "node server/index.mjs"
+  },
+  "peerDependencies": {
+    "expo": ">=58",
+    "react-native": "*"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "~19.3.0",
+    "expo": "~58.1.5",
+    "react": "^19.3.0",
+    "react-native": "^0.88.2",
+    "typescript": "~6.0.3"
+  }
+}
