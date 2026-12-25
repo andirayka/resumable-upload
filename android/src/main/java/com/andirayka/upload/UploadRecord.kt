@@ -32,7 +32,12 @@ data class UploadRecord(
   /** For display. A new run always asks the server for the offset instead of trusting this. */
   val bytesConfirmed: Long = 0,
   val state: UploadState = UploadState.Queued,
+  /** How often the watchdog had to step in since the server last confirmed new bytes. */
+  val rescues: Int = 0,
 ) {
+  /** A canceled upload is not done until its partial file is deleted on the server. */
+  val hasWorkLeft get() = if (state == UploadState.Canceled) remoteUrl != null else !state.isFinished
+
   fun sourceProblem(): UploadState.Failed? {
     val file = File(path)
     return when {
@@ -57,6 +62,7 @@ data class UploadRecord(
     .put("status", status)
     .put("code", (state as? UploadState.Failed)?.code)
     .put("message", message)
+    .put("rescues", rescues)
 
   /** What JavaScript sees. Headers stay native because they usually hold a token. */
   fun toJs(): Map<String, Any?> = buildMap {
@@ -133,6 +139,7 @@ data class UploadRecord(
           "canceled" -> UploadState.Canceled
           else -> error("Unknown upload status: $status")
         },
+        rescues = json.optInt("rescues"),
       )
     }
   }

@@ -38,7 +38,7 @@ class UploadStoreTest {
     )
     for ((saved, loaded) in states) {
       val written = open().add(
-        record(headers = mapOf("Authorization" to "Bearer \"x\"")).copy(remoteUrl = "http://localhost/files/1", bytesConfirmed = 3, state = saved),
+        record(headers = mapOf("Authorization" to "Bearer \"x\"")).copy(remoteUrl = "http://localhost/files/1", bytesConfirmed = 3, state = saved, rescues = 2),
       )
       assertEquals(written.copy(state = loaded), open().get(written.id))
     }
@@ -77,15 +77,15 @@ class UploadStoreTest {
 
   @Test fun `a repeated start keeps progress and takes the new headers`() {
     val fresh = record(headers = mapOf("Authorization" to "new"))
-    val old = record(headers = mapOf("Authorization" to "old")).copy(remoteUrl = "http://localhost/files/1", bytesConfirmed = 3)
+    val old = record(headers = mapOf("Authorization" to "old")).copy(remoteUrl = "http://localhost/files/1", bytesConfirmed = 3, rescues = 6)
 
     assertEquals(fresh, Uploads.restart(null, fresh))
     val running = old.copy(state = UploadState.Uploading)
-    assertEquals(running.copy(headers = fresh.headers), Uploads.restart(running, fresh))
+    assertEquals(running.copy(headers = fresh.headers, rescues = 0), Uploads.restart(running, fresh))
     val done = old.copy(state = UploadState.Completed)
     assertEquals(done, Uploads.restart(done, fresh))
     for (state in listOf(UploadState.Canceled, UploadState.Failed("rejected", "HTTP 401"))) {
-      assertEquals(old.copy(headers = fresh.headers, state = UploadState.Queued), Uploads.restart(old.copy(state = state), fresh))
+      assertEquals(old.copy(headers = fresh.headers, state = UploadState.Queued, rescues = 0), Uploads.restart(old.copy(state = state), fresh))
     }
   }
 

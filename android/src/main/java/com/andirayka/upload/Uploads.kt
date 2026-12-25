@@ -24,7 +24,7 @@ class Uploads private constructor(private val context: Context) {
   val listeners = CopyOnWriteArraySet<(List<UploadRecord>) -> Unit>()
 
   // Not in a backup: a restored record would point at a file and a token from another install.
-  val store: UploadStore = UploadStore(File(context.noBackupFilesDir, "resumable-upload"), onChange = ::notifyListeners)
+  val store: UploadStore = UploadStore(File(context.noBackupFilesDir, "resumable-upload"), onChange = ::onStoreChange)
 
   /** Two workers can overlap for a moment when WorkManager replaces one. Only one may touch an upload. */
   private val locks = ConcurrentHashMap<String, ReentrantLock>()
@@ -81,16 +81,49 @@ class Uploads private constructor(private val context: Context) {
     }
   }
 
+  /**
+   * Called by the watchdog alarm, often in a process that was started for it. An upload with a worker
+   * in this process is fine. Any other upload has its work handed to Android again.
+   */
+  fun rescueInterrupted() {
+    store.list().filter { it.hasWorkLeft && it.rescues < Watchdog.MAX_RESCUES }.forEach { record ->
+      if (locks[record.id]?.isLocked == true) return@forEach
+      // Counted and saved first. If this crashes the process every time, the count still ends it.
+      store.upsert(record.id) { it!!.copy(rescues = it.rescues + 1) }
+      reschedule(record.id)
+    }
+    armWatchdog()
+  }
+
+  /**
+   * Schedules the existing work again under the same work id, so it cannot become a second worker.
+   * WorkManager ignores this while the work runs, and otherwise keeps its backoff.
+   */
+  private fun reschedule(id: String) {
+    val manager = WorkManager.getInstance(context)
+    val work = manager.getWorkInfosForUniqueWork(workName(id)).get().firstOrNull { !it.state.isFinished }
+    if (work == null) enqueue(id, ExistingWorkPolicy.KEEP)
+    else manager.updateWork(requestBuilder(id).setId(work.id).build()).get()
+  }
+
   private fun enqueue(id: String, policy: ExistingWorkPolicy) {
-    val request = OneTimeWorkRequestBuilder<UploadWorker>()
+    WorkManager.getInstance(context).enqueueUniqueWork(workName(id), policy, requestBuilder(id).build()).result.get()
+  }
+
+  private fun workName(id: String) = "resumable-upload:$id"
+
+  private fun requestBuilder(id: String) =
+    OneTimeWorkRequestBuilder<UploadWorker>()
       .setInputData(workDataOf(UploadWorker.ID to id))
       .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
       .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, WorkRequest.MIN_BACKOFF_MILLIS, TimeUnit.MILLISECONDS)
-      .build()
-    WorkManager.getInstance(context).enqueueUniqueWork("resumable-upload:$id", policy, request).result.get()
-  }
 
-  private fun notifyListeners() {
+  /** One lock around reading and arming, so that an older list cannot cancel a newer alarm. */
+  @Synchronized
+  private fun armWatchdog() = Watchdog.arm(context, Watchdog.delayMs(store.list()))
+
+  private fun onStoreChange() {
+    armWatchdog()
     val snapshot = store.list()
     listeners.forEach { it(snapshot) }
   }
@@ -107,10 +140,11 @@ class Uploads private constructor(private val context: Context) {
       if (existing == null) return fresh
       return when (existing.state) {
         UploadState.Completed -> existing
-        UploadState.Queued, UploadState.Uploading, is UploadState.Waiting -> existing.copy(headers = fresh.headers)
+        UploadState.Queued, UploadState.Uploading, is UploadState.Waiting ->
+          existing.copy(headers = fresh.headers, rescues = 0)
         // Keeps the remote URL: if the server still has the partial upload, continue it.
         is UploadState.Failed, UploadState.Canceled ->
-          existing.copy(headers = fresh.headers, state = UploadState.Queued)
+          existing.copy(headers = fresh.headers, state = UploadState.Queued, rescues = 0)
       }
     }
   }

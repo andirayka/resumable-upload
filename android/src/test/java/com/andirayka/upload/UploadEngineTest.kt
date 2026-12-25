@@ -124,6 +124,19 @@ class UploadEngineTest {
     assertUploaded(id)
   }
 
+  @Test fun `only new bytes reset the rescue count`() {
+    val id = add()
+    store.upsert(id) { it!!.copy(rescues = 3) }
+    server.intercept = { if (it.method == "PATCH") MockResponse().setResponseCode(503) else null }
+    engine(id, retries = 1).run(id)
+    assertEquals(3, store.get(id)!!.rescues)
+
+    server.intercept = { null }
+    engine(id).run(id)
+    assertUploaded(id)
+    assertEquals(0, store.get(id)!!.rescues)
+  }
+
   @Test fun `an expired upload starts again from zero`() {
     val id = add()
     failPatchAt(10, storing = 0)

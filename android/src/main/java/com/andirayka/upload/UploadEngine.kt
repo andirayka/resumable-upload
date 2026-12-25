@@ -62,7 +62,9 @@ class UploadEngine(
         record.bytesTotal -> UploadState.Completed
         else -> record.sourceProblem() ?: UploadState.Uploading
       }
-      store.updateActive(id) { it.copy(bytesConfirmed = offset, state = next) } ?: return
+      store.updateActive(id) {
+        it.copy(bytesConfirmed = offset, state = next, rescues = if (offset > it.bytesConfirmed) 0 else it.rescues)
+      } ?: return
       offset = tus.append(remoteUrl, File(record.path), offset, minOf(chunkSize, record.bytesTotal - offset))
       failures = 0
     }
